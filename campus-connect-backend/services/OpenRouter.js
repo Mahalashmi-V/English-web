@@ -33,7 +33,7 @@ export async function getAIChatReply({ messages, situation, mode }) {
     return reply;
   } catch (error) {
     console.error("Chatbot Error:", error.message);
-    return "Sorry, something went wrong. " + error.message;
+    throw new Error("AI service request failed");
   }
 }
 

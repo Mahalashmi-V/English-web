@@ -7,11 +7,12 @@ router.post("/chat", async (req, res) => {
   try {
     const { messages, situation, mode } = req.body;
 
-    console.log("📩 CHAT REQUEST:", {
-      messages,
-      situation,
-      mode,
-    });
+    if (!messages || !Array.isArray(messages)) {
+      return res.status(400).json({ error: "messages array is required" });
+    }
+    if (!situation || typeof situation !== "string") {
+      return res.status(400).json({ error: "situation string is required" });
+    }
 
     const reply = await getAIChatReply({
       messages,
@@ -19,17 +20,10 @@ router.post("/chat", async (req, res) => {
       mode,
     });
 
-    console.log("🤖 CHAT REPLY:", reply);
-
     res.json({ reply });
   } catch (error) {
-    console.error("❌ OPENROUTER ERROR:");
-    console.error(error?.response?.data || error.message);
-
-    res.status(500).json({
-      error: "Chatbot failed",
-      details: error?.response?.data || error.message,
-    });
+    console.error("Chatbot error:", error.message);
+    res.status(500).json({ error: "Chatbot service unavailable" });
   }
 });
 

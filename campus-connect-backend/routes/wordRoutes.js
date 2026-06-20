@@ -23,7 +23,8 @@ router.get("/word-of-the-day", async (req, res) => {
       example: wordObj.exampleSentence
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error("Word of day error:", err.message);
+    res.status(500).json({ message: "Failed to fetch word of the day" });
   }
 });
 

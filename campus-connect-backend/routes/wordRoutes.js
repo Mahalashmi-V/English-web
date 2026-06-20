@@ -17,6 +17,9 @@ router.get("/word-of-the-day", async (req, res) => {
     }
     const randomIndex = Math.floor(Math.random() * count);
     const wordObj = await Word.findOne().skip(randomIndex);
+    if (!wordObj) {
+      return res.status(404).json({ message: "No word found" });
+    }
     res.json({
       word: wordObj.word,
       meaning: wordObj.definition,

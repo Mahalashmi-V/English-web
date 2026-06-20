@@ -11,6 +11,7 @@ import chatbotRoutes from './routes/chatbotRoutes.js';
 import speakingRoutes from './routes/speakingRoutes.js';
 import testRoutes from './routes/testRoutes.js';
 import wordRoutes from './routes/wordRoutes.js';
+import profileRoutes from './routes/profile.js';
 
 const app = express();
 app.use(express.json());
@@ -23,17 +24,43 @@ app.use('/api/speaking', speakingRoutes);
 app.use('/api/test', testRoutes);
 app.use('/api', chatbotRoutes);
 app.use('/api', wordRoutes);
+app.use('/api', profileRoutes);
 
 // Test route
 app.get("/", (req, res) => {
   res.send("English Learning API is running 🚀");
 });
 
+// Global error-handling middleware
+app.use((err, req, res, _next) => {
+  console.error("Unhandled error:", err);
+  res.status(err.status || 500).json({
+    error: "Internal server error",
+    message: process.env.NODE_ENV === "production" ? "Something went wrong" : err.message,
+  });
+});
+
 // MongoDB connection
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => console.log("✅ MongoDB connected"))
-  .catch((err) => console.error("❌ MongoDB connection error:", err));
+  .catch((err) => {
+    console.error("❌ MongoDB connection error:", err);
+    process.exit(1);
+  });
+
+mongoose.connection.on("error", (err) => {
+  console.error("❌ MongoDB runtime error:", err);
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled Promise Rejection:", reason);
+});
+
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught Exception:", err);
+  process.exit(1);
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

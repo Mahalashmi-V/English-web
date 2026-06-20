@@ -15,12 +15,13 @@ router.get("/", async (req, res) => {
 
 // POST a new passage (for Admin use)
 router.post("/add", async (req, res) => {
-  const passage = new DailyReading(req.body);
   try {
+    const passage = new DailyReading(req.body);
     const newPassage = await passage.save();
     res.status(201).json(newPassage);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    const status = err.name === "ValidationError" ? 400 : 500;
+    res.status(status).json({ message: err.message });
   }
 });
 

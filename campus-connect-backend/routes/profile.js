@@ -19,8 +19,8 @@ router.get("/profile", async (req, res) => {
 
     res.json(user);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Profile fetch failed" });
+    console.error("Profile fetch error:", err);
+    res.status(500).json({ error: "Profile fetch failed", message: err.message });
   }
 });
 
@@ -43,8 +43,8 @@ router.post("/profile", async (req, res) => {
     await user.save();
     res.json(user);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Profile update failed" });
+    console.error("Profile update error:", err);
+    res.status(500).json({ error: "Profile update failed", message: err.message });
   }
 });
 
@@ -60,8 +60,8 @@ router.get("/streaks", async (req, res) => {
 
     res.json(user.streaks);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Streak fetch failed" });
+    console.error("Streak fetch error:", err);
+    res.status(500).json({ error: "Streak fetch failed", message: err.message });
   }
 });
 

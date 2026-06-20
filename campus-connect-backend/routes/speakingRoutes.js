@@ -8,6 +8,10 @@ router.post('/analyze', async (req, res) => {
     try {
         const { userId, transcript, level, topic } = req.body;
 
+        if (!userId || !level || !topic) {
+            return res.status(400).json({ message: "userId, level, and topic are required" });
+        }
+
         // Simulate AI analysis
         const accuracy = Math.floor(Math.random() * 4) + 6; // 6-10
         const fluency = Math.floor(Math.random() * 5) + 5; // 5-10
@@ -41,6 +45,9 @@ router.post('/analyze', async (req, res) => {
 router.get('/history', async (req, res) => {
     try {
         const { userId } = req.query;
+        if (!userId) {
+            return res.status(400).json({ message: "userId query parameter is required" });
+        }
         const history = await SpeakingSession.find({ userId }).sort({ date: 1 });
         res.status(200).json(history);
     } catch (err) {

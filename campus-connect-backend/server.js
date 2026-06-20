@@ -2,19 +2,19 @@ import dotenv from "dotenv";
 dotenv.config({ override: true });
 import express from "express";
 import mongoose from "mongoose";
-import cors from "cors"; // Add this to allow your Frontend (React) to talk to the Backend
+import cors from "cors";
 
-// Import your route files (we will create these next)
 import readingRoutes from "./routes/readingRoutes.js";
 import authRoutes from './routes/authRoutes.js';
 import chatbotRoutes from './routes/chatbotRoutes.js';
 import speakingRoutes from './routes/speakingRoutes.js';
 import testRoutes from './routes/testRoutes.js';
 import wordRoutes from './routes/wordRoutes.js';
+import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
 app.use(express.json());
-app.use(cors()); // Enable Cross-Origin Resource Sharing
+app.use(cors());
 
 // API Routes
 app.use("/api/readings", readingRoutes);
@@ -26,8 +26,11 @@ app.use('/api', wordRoutes);
 
 // Test route
 app.get("/", (req, res) => {
-  res.send("English Learning API is running 🚀");
+  res.send("English Learning API is running");
 });
+
+// Centralized error handler (must be registered after all routes)
+app.use(errorHandler);
 
 // MongoDB connection
 mongoose

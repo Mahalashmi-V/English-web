@@ -1,36 +1,20 @@
 import express from "express";
 import { getAIChatReply } from "../services/OpenRouter.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import { sendError } from "../utils/errorResponse.js";
 
 const router = express.Router();
 
-router.post("/chat", async (req, res) => {
-  try {
-    const { messages, situation, mode } = req.body;
+router.post("/chat", asyncHandler(async (req, res) => {
+  const { messages, situation, mode } = req.body;
 
-    console.log("📩 CHAT REQUEST:", {
-      messages,
-      situation,
-      mode,
-    });
+  console.log("CHAT REQUEST:", { messages, situation, mode });
 
-    const reply = await getAIChatReply({
-      messages,
-      situation,
-      mode,
-    });
+  const reply = await getAIChatReply({ messages, situation, mode });
 
-    console.log("🤖 CHAT REPLY:", reply);
+  console.log("CHAT REPLY:", reply);
 
-    res.json({ reply });
-  } catch (error) {
-    console.error("❌ OPENROUTER ERROR:");
-    console.error(error?.response?.data || error.message);
-
-    res.status(500).json({
-      error: "Chatbot failed",
-      details: error?.response?.data || error.message,
-    });
-  }
-});
+  res.json({ reply });
+}));
 
 export default router;
